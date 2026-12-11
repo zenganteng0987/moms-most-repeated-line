@@ -1,18 +1,22 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync as makeDir, writeFileSync as saveText } from "node:fs";
+import { dirname as parentOf, join as joinPath } from "node:path";
 
-// One exact, oft-repeated line, kept under the 200-character limit.
-const entry = "“Eat the rice first—your brain cannot study on chili sauce alone, and I did not boil three eggs for the cat.”";
+// Mom at the soup pot, saying it exactly as she always does:
+const momsLine =
+  "“I counted the meatballs—eight went into the pot, so do not tell me the soup ate three by itself.”";
 
-function writeEntry(path: string): void {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${entry}\n`, "utf8");
+function deliver(target: string): void {
+  makeDir(parentOf(target), { recursive: true });
+  saveText(target, momsLine + "\n", "utf8");
 }
+
+const primary = "/output/entry.txt";
+const fallback = joinPath(process.cwd(), "out", "entry.txt");
 
 try {
-  writeEntry("/output/entry.txt");
+  deliver(primary);
 } catch {
-  writeEntry(join(process.cwd(), "out", "entry.txt"));
+  deliver(fallback);
 }
 
-console.log(entry);
+process.stdout.write(momsLine + "\n");
